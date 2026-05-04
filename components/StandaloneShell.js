@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ImageStudio, VideoStudio, LipSyncStudio, CinemaStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, getUserBalance } from 'studio';
+import { ImageStudio, VideoStudio, LipSyncStudio, CinemaStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, ThreeDStudio, getUserBalance } from 'studio';
 import axios from 'axios';
 import ApiKeyModal from './ApiKeyModal';
 
 const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'video',   label: 'Video Studio' },
+  { id: 'threed',  label: '3D Studio' },
   { id: 'lipsync', label: 'Lip Sync' },
   { id: 'cinema',  label: 'Cinema Studio' },
   { id: 'marketing', label: 'Marketing Studio' },
@@ -208,14 +209,20 @@ export default function StandaloneShell() {
   }, []);
 
   if (!hasMounted) return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-      <div className="animate-spin text-[#d9ff00] text-3xl">◌</div>
+    <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center gap-6">
+      <div className="relative w-20 h-20">
+        <img src="/zo/zo-coin.png" alt="Zo" className="w-full h-full animate-pulse drop-shadow-[0_0_30px_rgba(242,100,48,0.5)]" />
+      </div>
+      <div className="flex flex-col items-center gap-2">
+        <span className="text-base font-black text-white tracking-tight">Zo Imaginator</span>
+        <span className="text-[9px] font-bold text-[#F26430] uppercase tracking-[0.3em]">Loading the canvas</span>
+      </div>
     </div>
   );
 
-  if (!apiKey) {
-    return <ApiKeyModal onSave={handleKeySave} />;
-  }
+  // Muapi gate removed — app opens straight to studios.
+  // Cloud studios (Image / Video / Lipsync / Cinema / Workflow / Agents) will prompt
+  // for a Muapi key when first used. 3D Studio uses its own Tripo key (Settings).
 
   return (
     <div 
@@ -227,9 +234,9 @@ export default function StandaloneShell() {
     >
       {/* Drag Overlay */}
       {isDragging && (
-        <div className="fixed inset-0 z-[100] bg-[#d9ff00]/10 backdrop-blur-md border-4 border-dashed border-[#d9ff00]/50 flex items-center justify-center pointer-events-none transition-all duration-300">
+        <div className="fixed inset-0 z-[100] bg-[#F26430]/10 backdrop-blur-md border-4 border-dashed border-[#F26430]/50 flex items-center justify-center pointer-events-none transition-all duration-300">
           <div className="bg-[#0a0a0a] p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col items-center gap-4 scale-110 animate-pulse">
-            <div className="w-20 h-20 bg-[#d9ff00] rounded-2xl flex items-center justify-center">
+            <div className="w-20 h-20 bg-[#F26430] rounded-2xl flex items-center justify-center">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
               </svg>
@@ -252,7 +259,7 @@ export default function StandaloneShell() {
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
             </div>
-            <span className="text-sm font-bold tracking-tight hidden sm:block">OpenGenerativeAI</span>
+            <span className="text-sm font-bold tracking-tight hidden sm:block">ZoImaginator</span>
           </div>
 
           {/* Center: Navigation */}
@@ -263,13 +270,13 @@ export default function StandaloneShell() {
                 onClick={() => handleTabChange(tab.id)}
                 className={`relative py-4 text-[13px] font-medium transition-all whitespace-nowrap px-1 ${
                   activeTab === tab.id
-                    ? 'text-[#d9ff00]'
+                    ? 'text-[#F26430]'
                     : 'text-white/50 hover:text-white'
                 }`}
               >
                 {tab.label}
                 {activeTab === tab.id && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#d9ff00] rounded-full" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F26430] rounded-full" />
                 )}
               </button>
             ))}
@@ -305,6 +312,7 @@ export default function StandaloneShell() {
       <div className="flex-1 min-h-0 relative overflow-hidden">
         {activeTab === 'image'   && <ImageStudio   apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} />}
         {activeTab === 'video'   && <VideoStudio   apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} />}
+        {activeTab === 'threed'  && <ThreeDStudio />}
         {activeTab === 'lipsync' && <LipSyncStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} />}
         {activeTab === 'cinema'  && <CinemaStudio  apiKey={apiKey} />}
         {activeTab === 'marketing' && <MarketingStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} />}

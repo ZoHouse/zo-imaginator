@@ -12,22 +12,23 @@ export function Header(navigate) {
     const leftPart = document.createElement('div');
     leftPart.className = 'flex items-center gap-8';
 
-    // Logo
+    // Zo Imaginator brand mark
     const logoContainer = document.createElement('div');
-    logoContainer.className = 'cursor-pointer hover:scale-110 transition-transform';
+    logoContainer.className = 'flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity';
     logoContainer.innerHTML = `
-        <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center p-1.5 shadow-lg">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="black"/>
-                <path d="M2 17L12 22L22 17" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M2 12L12 17L22 12" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-glow">
+            <img src="/zo/zo-symbol.svg" alt="Zo" class="w-5 h-5" style="filter: brightness(0) invert(1);" />
+        </div>
+        <div class="hidden sm:flex flex-col leading-none">
+            <span class="text-[15px] font-black text-white tracking-tight">Zo Imaginator</span>
+            <span class="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-0.5">Zo World</span>
         </div>
     `;
+    logoContainer.onclick = () => navigate('image');
 
     const menu = document.createElement('nav');
     menu.className = 'hidden lg:flex items-center gap-6 text-[13px] font-bold text-secondary';
-    const items = ['Image', 'Video', 'Lip Sync', 'Cinema Studio', 'Workflows', 'Agents'];
+    const items = ['Image', 'Video', '3D', 'Lip Sync', 'Cinema Studio', 'Workflows', 'Agents'];
 
     items.forEach(item => {
         const link = document.createElement('a');
@@ -49,6 +50,7 @@ export function Header(navigate) {
 
             if (item === 'Image') navigate('image');
             else if (item === 'Video') navigate('video');
+            else if (item === '3D') navigate('threed');
             else if (item === 'Lip Sync') navigate('lipsync');
             else if (item === 'Cinema Studio') navigate('cinema');
             else if (item === 'Workflows') navigate('workflows');

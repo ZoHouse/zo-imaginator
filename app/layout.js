@@ -7,8 +7,8 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: 'Open Generative AI — Free AI Image & Video Studio',
-  description: 'Generate AI images and videos using 200+ models — Flux, Midjourney, Kling, Veo, Seedance and more. Free open-source alternative to Higgsfield AI.',
+  title: 'Zo Imaginator',
+  description: 'Zo Imaginator — bring-your-own-key creative studio for image, video, 3D, and storytelling. 200+ cloud models via Muapi.ai gateway plus direct Tripo for text-to-3D. Built for the Zo World.',
 };
 
 export default function RootLayout({ children }) {

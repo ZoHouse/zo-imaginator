@@ -1,7 +1,7 @@
 {
-  "name": "open-generative-ai",
-  "description": "Open-source alternative to Higgsfield AI — AI image, video, cinema and lip sync studio",
-  "homepage": "https://github.com/Anil-matcha/Open-Generative-AI",
+  "name": "zo-imaginator",
+  "description": "Zo Imaginator — bring-your-own-key creative studio for image, video, 3D, and storytelling. Powered by Muapi.ai (cloud models) + direct Tripo (text-to-3D). Forked from Open-Generative-AI.",
+  "homepage": "https://zo.xyz",
   "private": true,
   "version": "1.0.10",
   "workspaces": [
@@ -28,9 +28,9 @@
     "electron:build:all": "vite build && electron-builder --mac --win --linux"
   },
   "build": {
-    "appId": "ai.generative.open",
-    "productName": "Open Generative AI",
-    "copyright": "Copyright © 2025",
+    "appId": "world.zo.imaginator",
+    "productName": "Zo Imaginator",
+    "copyright": "Copyright © 2026 Zo World",
     "directories": {
       "output": "release"
     },
@@ -72,7 +72,7 @@
     "linux": {
       "icon": "public/banner.png",
       "category": "Utility",
-      "maintainer": "Open Generative AI Team",
+      "maintainer": "Zo World",
       "extraFiles": [
         {
           "from": "build/linux/apparmor.profile",

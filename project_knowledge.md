@@ -1,99 +1,57 @@
-# Open Generative AI: Technical Documentation & Context
+# Zo Imaginator — Internal Knowledge
 
-This document serves as a comprehensive knowledge base for the Open Generative AI project. It details the architecture, key components, API integration patterns, and state management strategies used in the application.
+Forked from Open-Generative-AI (MIT, Anil Matcha). Zo-specific notes here; refer to the original repo for architecture decisions inherited verbatim.
 
-## 1. Project Vision & Overview
+## Stack
 
-**Open Generative AI** is an ambitious open-source project dedicated to **replicating the full functionality of the Higgsfield platform**.
+- Next.js 15 (App Router) for the web app — canonical deployment
+- Vite + Electron build still present in the repo but not the primary target
+- React 19, Tailwind v3, npm workspaces
+- Workspace packages:
+  - `packages/studio` — main UI components (Image / Video / Lipsync / Cinema / Workflow / Agent studios)
+  - `packages/Vibe-Workflow` — workflow builder library (drag-and-drop node canvas)
+  - `packages/Open-Poe-AI` — agent runtime
 
-- **Core Goal:** To build a feature-complete, self-hosted alternative to Higgsfield, starting with **Image Generation** (Nano) and expanding into **Video Generation** (Cinema) and other creative tools.
-- **Current State:** The Image Studio ("Nano Banana Pro" interface) is fully operational, featuring a premium dark-mode UI, history management, and multi-model support via the [Muapi.ai](https://muapi.ai) engine.
-- **Future Direction:** The architecture is designed to scale for video generation, model training interfaces, and advanced editing tools, mirroring the evolving capabilities of Higgsfield.
+## Vendor routing
 
-- **Stack:** Vite, Vanilla JavaScript, Tailwind CSS v4.
-- **Repository:** `https://github.com/Anil-matcha/Open-Generative-AI`
-- **Primary Branch:** `main`
-
-## 2. Architecture & File Structure
-
-The project follows a component-based architecture using vanilla JS, where each component is a function that returns a DOM element.
-
-```tree
-src/
-├── components/
-│   ├── ImageStudio.js    # Core logic: Prompts, model picking, canvas, history.
-│   ├── Header.js         # Navigation, user settings, auth status.
-│   ├── AuthModal.js      # Modal for capturing and validating the API key.
-│   ├── SettingsModal.js   # Panel for managing settings (clearing API key).
-│   └── Sidebar.js        # (Currently unused/placeholder) Navigation sidebar.
-├── lib/
-│   ├── muapi.js          # The API Client. Handles auth, submission, and polling.
-│   └── models.js         # Source of truth for model definitions and endpoints.
-├── styles/
-│   ├── global.css        # Global resets, fonts, and animation keyframes.
-│   ├── studio.css        # Specific styles for the studio interface.
-│   └── variables.css     # CSS custom properties (colors, blur amounts).
-├── main.js               # Entry point. Renders the app layout and Header/Studio.
-└── style.css             # Tailwind CSS entry file (imports other CSS).
+```
+UI node ──► routeForModel(model_id) ──► { vendor, endpoint, headers, polling }
+                                          │
+                ┌─────────────────────────┼──────────────────────┐
+                ▼                         ▼                      ▼
+        muapi.ai gateway           direct Tripo            direct fal.ai / openai
+        (200+ cloud models)        (image-to-3D GLB)       (Zo additions)
 ```
 
-## 3. Key Components & Logic
+The original code only knows about Muapi. Zo additions slot in alongside as new vendor cases in the routing layer (`packages/studio/src/muapi.js` + new adapter files).
 
-### `ImageStudio.js` (The Brain)
-This is the most complex component. It handles:
-- **State:** Selected model (`selectedModel`), aspect ratio (`selectedAr`), and generation status.
-- **Prompt Input:** A textarea with auto-grow logic and max-height constraints (fixed in `bf2efdb`).
-- **Dynamic Controls:**
-    - **Model Picker:** Lists models from `models.js`.
-    - **Quality/Resolution:** Only appears for models with explicit resolution support (like `nano-banana-pro`). Hidden for others (like `flux-schnell`).
-- **Generation Flow:**
-    1. Checks for API key in `localStorage`. If missing, opens `AuthModal`.
-    2. Calls `muapi.generateImage()`.
-    3. Polling loop waits for result.
-    4. On success, adds result to `generationHistory` and displays it.
-- **History:**
-    - Stored in `localStorage` key `muapi_history`.
-    - Slides in from the right sidebar.
-    - Thumbnails are clickable to re-view; hover to download.
+## Brand surface
 
-### `muapi.js` (The Engine)
-Encapsulates all communication with `api.muapi.ai`.
-- **Authentication:** Uses `x-api-key` header (NOT `Authorization: Bearer`).
-- **Pattern:** Submit -> Poll.
-    - `POST` to endpoint (e.g., `/api/v1/nano-banana-pro`).
-    - API returns a `request_id`.
-    - `POST` / `GET` loop on `/api/v1/predictions/{id}/result` until status is `completed`, `succeeded`, or `failed`.
-- **Normalization:** The polling response structure varies. `muapi.js` normalizes the result to ensure `url` is always populated (extracting from `outputs[0]` if necessary).
+- App name everywhere: **Zo Imaginator**
+- Tagline: *bring-your-own-key creative studio for the Zo World*
+- Primary color: Zostel orange `#F26430` (was lime `#d9ff00`)
+- Logos in `public/zo/` — `zo-symbol.svg`, `zo-house-logo.svg`, `zo-coin.png`, `zobu.png`, etc.
+- Header: Zo symbol + "Zo Imaginator" wordmark
 
-### `models.js` (The Data)
-Contains the `t2iModels` array.
-- Each model has an `id`, `name`, `inputs` schema (resolution, aspect ratio support), and a crucial `endpoint` property.
-- **Crucial:** The `endpoint` property maps the internal ID to the API path (e.g., `flux-schnell` -> `flux-schnell-image`).
+## Hosting
 
-## 4. UI & Styling (Tailwind v4)
+- Vercel project: `zo-imaginator` (under Samurai Dojo team, same as zozozo.work)
+- Custom domain: `imaginator.zo.xyz`
+- Auto-deploy from `main` branch
+- Env vars required for direct vendor adapters: `TRIPO_API_KEY`, `FAL_KEY`, `OPENAI_API_KEY`
+- Muapi keys stay BYOK (browser localStorage) — each teammate brings their own free Muapi account
 
-- **Theme:** Dark mode by default (`bg-app-bg` = `#050505`).
-- **Accent:** Neon Yellow-Green (`#d9ff00`) used for primary actions and glows.
-- **Glassmorphism:** Extensive use of `backdrop-blur` and `bg-white/5` or `bg-black/60` for panels, headers, and modals.
-- **Responsiveness:**
-    - **Mobile:** Stacked layout, simplified controls, hidden sidebar.
-    - **Desktop:** Wide canvas, floating prompt bar, side-by-side history.
-- **Animations:** Custom keyframes in `global.css` for `fade-in-up`, `pulse-glow`, etc.
+## What we changed vs upstream
 
-## 5. Development Setup
+- Branding strip (every user-visible "Open Generative AI" / "Higgsfield" string replaced)
+- Color palette swap (lime → Zostel orange)
+- Zo logo + wordmark in Header
+- Zo brand assets in `public/zo/`
+- Rewritten README and this doc
+- Forthcoming: Tripo direct adapter, Zo workflow templates (badge / bag / anime page)
 
-- **Vite Proxy:** Local development uses a proxy in `vite.config.js` to route `/api` requests to `https://api.muapi.ai` to avoid CORS issues.
-- **Environment:** `muapi.js` detects `import.meta.env.DEV` to decide whether to use the relative `/api` path (proxy) or the full URL (production).
+## What we deliberately kept
 
-## 6. Known Gotchas & Fixes
-
-- **Prompt Bar Overflow:** Fixed by limiting textarea max-height and enabling scrolling.
-- **Flux Resolution Picker:** Fixed logic to only show the resolution picker if the model *explicitly* lists enum values for resolution/megapixels.
-- **Hero Visibility:** The "Nano Banana Pro" hero text is completely hidden (`display: none`) when an image is shown to prevent bleed-through.
-- **API Key Logging:** Debug logs printing the API key were removed for security.
-
-## 7. Future Roadmap (Potential)
-
-- **Video Generation:** Expand `models.js` and `ImageStudio.js` to support video models (already present in `schema_data` but not wired up).
-- **In-painting/Out-painting:** Add canvas editing tools.
-- **User Accounts:** Move beyond local storage for history.
+- Muapi.ai routing intact — it is the cloud model gateway, not stripped
+- Workspace package structure unchanged
+- Higgsfield model NAMES in `models.js` left alone (those are real Muapi vendor model identifiers, not OGA branding)

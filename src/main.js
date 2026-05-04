@@ -24,6 +24,10 @@ function navigate(page) {
     import('./components/LipSyncStudio.js').then(({ LipSyncStudio }) => {
       contentArea.appendChild(LipSyncStudio());
     });
+  } else if (page === 'threed') {
+    import('./components/ThreeDStudio.js').then(({ ThreeDStudio }) => {
+      contentArea.appendChild(ThreeDStudio());
+    });
   } else if (page === 'workflows') {
     import('./components/WorkflowStudio.js').then(({ WorkflowStudio }) => {
       contentArea.appendChild(WorkflowStudio());
